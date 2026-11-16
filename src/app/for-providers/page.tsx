@@ -1,2 +1,22 @@
 import Link from "next/link";
-export default function ForProviders() { return <main className="container auth-page"><section className="auth-card"><span className="pill">FOR PROVIDERS</span><h1>Bring your meal service to MealMate</h1><p className="muted">Create a provider account and submit your tiffin service or home-cooking service for initial provider verification. Once verified, you can publish and manage your own listings, prices and meal plans without waiting for individual listing approval.</p><div className="auth-links"><Link className="btn btn-dark" href="/signup/provider">Apply for provider verification</Link><Link href="/login">Already have an account? Log in</Link></div></section></main>; }
+
+export default function ForProviders() {
+  return (
+    <main className="container auth-page">
+      <section className="auth-card">
+        <span className="pill">FOR PROVIDERS</span>
+        <h1>Bring your meal service to MealMate</h1>
+        <p className="muted">
+          Apply to list your tiffin service or home-cooking service on
+          MealMate. Our admin team will review your application.
+        </p>
+        <div className="auth-links">
+          <Link className="btn btn-dark" href="/provider/apply">
+            Apply to become a provider
+          </Link>
+          <Link href="/">Back to home</Link>
+        </div>
+      </section>
+    </main>
+  );
+}

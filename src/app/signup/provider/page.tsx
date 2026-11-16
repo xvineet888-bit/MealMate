@@ -1,2 +1,5 @@
-import AuthForm from "@/components/auth/AuthForm";
-export default function ProviderSignupPage() { return <AuthForm mode="provider-signup" />; }
+import { redirect } from "next/navigation";
+
+export default function LegacyProviderSignupPage() {
+  redirect("/provider/apply");
+}

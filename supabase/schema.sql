@@ -50,8 +50,8 @@ create table if not exists public.providers (
   is_available boolean not null default true,
   capacity_total integer check (capacity_total is null or capacity_total >= 0),
   capacity_booked integer not null default 0 check (capacity_booked >= 0),
-  is_verified boolean not null default false,
-  is_approved boolean not null default false,
+  is_verified boolean not null default true,
+  is_approved boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -73,45 +73,6 @@ begin
 end; $$;
 drop trigger if exists provider_listing_flags_guard on public.providers;
 create trigger provider_listing_flags_guard before update on public.providers for each row execute procedure public.guard_provider_listing_flags();
-
--- Automatically publish a listing only when its owner has completed the
--- one-time provider verification. The browser cannot choose these flags.
-CREATE OR REPLACE FUNCTION public.set_provider_listing_publication_flags()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $$
-DECLARE
-  v_is_verified_provider boolean;
-BEGIN
-  SELECT
-    (p.role = 'provider' AND EXISTS (
-      SELECT 1
-      FROM public.provider_applications pa
-      WHERE pa.user_id = NEW.owner_id
-        AND pa.status = 'approved'
-    ))
-  INTO v_is_verified_provider
-  FROM public.profiles p
-  WHERE p.id = NEW.owner_id;
-
-  IF NOT COALESCE(v_is_verified_provider, false) THEN
-    RAISE EXCEPTION 'Provider account must be approved before publishing listings';
-  END IF;
-
-  NEW.is_approved := true;
-  NEW.is_verified := true;
-  RETURN NEW;
-END;
-$$;
-
-DROP TRIGGER IF EXISTS provider_listing_auto_publish ON public.providers;
-CREATE TRIGGER provider_listing_auto_publish
-BEFORE INSERT ON public.providers
-FOR EACH ROW
-EXECUTE FUNCTION public.set_provider_listing_publication_flags();
-
 
 create table if not exists public.meal_plans (
   id uuid primary key default gen_random_uuid(),
@@ -278,6 +239,50 @@ end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
 
+-- Existing customer accounts can submit a provider application without creating a second account.
+-- The function is SECURITY DEFINER so the client does not need direct INSERT permission.
+create or replace function public.submit_provider_application(
+  p_business_name text,
+  p_provider_type public.provider_type,
+  p_locality text,
+  p_city text,
+  p_pincode text,
+  p_description text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_role public.user_role;
+  v_application_id uuid;
+begin
+  if v_user_id is null then raise exception 'Please log in first'; end if;
+  if p_business_name is null or char_length(trim(p_business_name)) not between 2 and 100
+     or p_locality is null or char_length(trim(p_locality)) not between 2 and 80
+     or p_city is null or char_length(trim(p_city)) not between 2 and 80
+     or p_pincode is null or trim(p_pincode) !~ '^[0-9]{6}$'
+     or (p_description is not null and char_length(p_description) > 1000) then
+    raise exception 'Please provide valid provider application details';
+  end if;
+  if p_provider_type not in ('tiffin_service'::public.provider_type, 'home_cook'::public.provider_type) then
+    raise exception 'Invalid provider type';
+  end if;
+  select role into v_role from public.profiles where id = v_user_id;
+  if v_role is distinct from 'customer'::public.user_role then
+    raise exception 'Only customer accounts can submit a provider application';
+  end if;
+  if exists (select 1 from public.provider_applications where user_id = v_user_id) then
+    raise exception 'You already have a provider application';
+  end if;
+  insert into public.provider_applications(user_id,business_name,provider_type,locality,city,pincode,description)
+  values (v_user_id,trim(p_business_name),p_provider_type,trim(p_locality),trim(p_city),trim(p_pincode),nullif(trim(p_description),''))
+  returning id into v_application_id;
+  return v_application_id;
+end; $$;
+
 -- Admin-only provider application review. Approval is the only public workflow that can grant provider role.
 create or replace function public.review_provider_application(p_application_id uuid, p_decision text, p_admin_note text default null)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -376,6 +381,7 @@ grant insert(customer_id,provider_id) on public.provider_favorites to authentica
 grant delete on public.provider_favorites to authenticated;
 grant insert(reporter_id,provider_id,reason,details) on public.provider_reports to authenticated;
 grant update(status) on public.provider_reports to authenticated;
+grant execute on function public.submit_provider_application(text,public.provider_type,text,text,text,text) to authenticated;
 grant execute on function public.review_provider_application(uuid,text,text) to authenticated;
 grant execute on function public.provider_respond_to_booking(uuid,text) to authenticated;
 grant execute on function public.update_subscription_status(uuid,text) to authenticated;

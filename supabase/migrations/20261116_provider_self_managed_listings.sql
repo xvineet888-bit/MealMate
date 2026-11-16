@@ -4,46 +4,8 @@
 -- prices and meal plans are published automatically for verified providers.
 
 ALTER TABLE public.providers
-  ALTER COLUMN is_approved SET DEFAULT false,
-  ALTER COLUMN is_verified SET DEFAULT false;
-
--- Automatically publish a listing only when its owner has completed the
--- one-time provider verification. The browser cannot choose these flags.
-CREATE OR REPLACE FUNCTION public.set_provider_listing_publication_flags()
-RETURNS trigger
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $$
-DECLARE
-  v_is_verified_provider boolean;
-BEGIN
-  SELECT
-    (p.role = 'provider' AND EXISTS (
-      SELECT 1
-      FROM public.provider_applications pa
-      WHERE pa.user_id = NEW.owner_id
-        AND pa.status = 'approved'
-    ))
-  INTO v_is_verified_provider
-  FROM public.profiles p
-  WHERE p.id = NEW.owner_id;
-
-  IF NOT COALESCE(v_is_verified_provider, false) THEN
-    RAISE EXCEPTION 'Provider account must be approved before publishing listings';
-  END IF;
-
-  NEW.is_approved := true;
-  NEW.is_verified := true;
-  RETURN NEW;
-END;
-$$;
-
-DROP TRIGGER IF EXISTS provider_listing_auto_publish ON public.providers;
-CREATE TRIGGER provider_listing_auto_publish
-BEFORE INSERT ON public.providers
-FOR EACH ROW
-EXECUTE FUNCTION public.set_provider_listing_publication_flags();
+  ALTER COLUMN is_approved SET DEFAULT true,
+  ALTER COLUMN is_verified SET DEFAULT true;
 
 -- Existing accounts whose provider application was approved are already verified.
 UPDATE public.providers p

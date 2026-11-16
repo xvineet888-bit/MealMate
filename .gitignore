@@ -6,10 +6,3 @@ node_modules/
 *.log
 
 *.tsbuildinfo
-# Additional generated files
-out/
-dist/
-build/
-coverage/
-Thumbs.db
-.git/
