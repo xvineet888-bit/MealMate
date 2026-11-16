@@ -11,9 +11,17 @@ export default function ForProviders() {
           MealMate. Our admin team will review your application.
         </p>
         <div className="auth-links">
-          <Link className="btn btn-dark" href="/provider/apply">
-            Apply to become a provider
-          </Link>
+          <Link
+  href="/provider/apply"
+  className="btn btn-dark"
+  style={{
+    backgroundColor: "#172554",
+    color: "#ffffff",
+    border: "1px solid #172554",
+  }}
+>
+  Apply to become a provider
+</Link>
       
         </div>
       </section>
