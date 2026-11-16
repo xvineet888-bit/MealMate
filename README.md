@@ -1,0 +1,36 @@
+# MealMate
+
+Next.js + TypeScript platform for discovering local tiffin services and home cooks. Tiffin services and home cooks remain separate categories. Home cooks prepare food in the customer's kitchen; tiffin providers prepare and supply meal boxes.
+
+## Run locally
+
+1. Install Node.js 20 LTS.
+2. Extract the ZIP and open the inner `MealMate` folder.
+3. Run `npm install`.
+4. Copy `.env.example` to `.env.local` and add your Supabase project URL and publishable/anon key.
+5. Run `npm run dev` and open http://localhost:3000.
+
+Authentication requires a configured Supabase project and the SQL in `supabase/schema.sql`. Without those values, account pages explain that Supabase setup is required.
+
+## Authentication and roles
+
+- `/signup`: customer registration.
+- `/signup/provider`: provider registration/application.
+- `/login`: sign in.
+- `/forgot-password`: request a password reset.
+- `/update-password`: set a new password after following the emailed link.
+- `/dashboard`: server-verified role-specific dashboard.
+- Provider accounts remain pending until an admin approves their application.
+- Admin signup is disabled. The first admin is bootstrapped manually in Supabase SQL Editor.
+
+See `docs/AUTH_AND_DEPLOYMENT.md` for Supabase, admin bootstrap, Vercel, and GitHub security steps.
+
+## Security included
+
+Supabase SSR cookie sessions, server-side `getUser()` checks, session refresh middleware, role-gated dashboard routing, email verification flow, password reset flow, no public admin registration, provider approval workflow, RLS, restricted database column grants, and guarded database functions for privileged status changes. The browser receives only the publishable/anon key; never use a service-role key in frontend code.
+
+## Supabase-backed business data
+
+Provider listings and meal plans, trial bookings, subscriptions, reviews, favorites, reports, provider applications, and dashboard analytics are connected to Supabase. Browser-local storage is not used as a business-data store. Public discovery shows only administrator-approved and available provider listings. Provider listing creation requires an approved provider account; newly created listings remain unpublished until an administrator approves them. Trial and subscription records require an authenticated customer. Reviews require a completed trial, and reports are visible to the reporter and administrators.
+
+Apply the complete `supabase/schema.sql` in the Supabase SQL Editor before running the app. Configure the project URL and publishable/anon key in `.env.local`. Payments remain simulated: subscription records are created as pending/unpaid and no money is collected. This is not production payment processing; complete the manual RLS test checklist before launch.

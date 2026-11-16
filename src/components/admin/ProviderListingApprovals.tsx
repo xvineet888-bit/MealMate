@@ -1,0 +1,11 @@
+"use client";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+type Listing = { id: string; name: string; provider_type: string; locality: string; city: string; pincode: string; owner_id: string; is_approved: boolean; is_verified: boolean };
+export default function ProviderListingApprovals() {
+  const [rows,setRows]=useState<Listing[]>([]); const [notice,setNotice]=useState("Loading listings…");
+  async function load(){const supabase=createClient();if(!supabase){setNotice("Supabase is not configured.");return;}const {data,error}=await supabase.from("providers").select("id,name,provider_type,locality,city,pincode,owner_id,is_approved,is_verified").order("created_at",{ascending:false});if(error){setNotice(error.message);return;}setRows((data||[]) as Listing[]);setNotice("");}
+  useEffect(()=>{void load();},[]);
+  async function setApproval(id:string,approved:boolean){const supabase=createClient();if(!supabase)return;const {error}=await supabase.from("providers").update({is_approved:approved}).eq("id",id);if(error){setNotice(error.message);return;}setNotice(approved?"Listing approved and visible in discovery.":"Listing approval revoked.");await load();}
+  return <section className="dashboard-block"><h3>Provider listing approvals (Supabase)</h3>{notice&&<p className="muted" role="status">{notice}</p>}{rows.map(row=><article className="dashboard-row stacked" key={row.id}><div><b>{row.name}</b><p>{row.provider_type==="home_cook"?"Home cook":"Tiffin service"} · {row.locality}, {row.city} · {row.pincode}</p><small>Owner account {row.owner_id.slice(0,8)}… · {row.is_verified?"Identity verified":"Not identity verified"}</small></div><div className="row-actions"><span className={`status ${row.is_approved?"status-accepted":"status-pending"}`}>{row.is_approved?"Approved":"Pending approval"}</span>{row.is_approved?<button className="mini-action reject" onClick={()=>setApproval(row.id,false)}>Unpublish</button>:<button className="mini-action accept" onClick={()=>setApproval(row.id,true)}>Approve listing</button>}</div></article>)}{!rows.length&&!notice&&<p className="muted">No provider listings have been created in Supabase yet.</p>}</section>;
+}

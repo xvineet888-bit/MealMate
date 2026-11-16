@@ -1,0 +1,7 @@
+"use client";
+import Link from "next/link";
+import { Provider } from "@/lib/data";
+export default function ProviderCard({p,favorite=false,onFavorite,onCompare,compared=false}:{p:Provider;favorite?:boolean;onFavorite?:()=>void;onCompare?:()=>void;compared?:boolean}){
+ const unit=p.priceBasis.toLowerCase().includes("month")?"/ month":p.type==="Home cook"?"/ month":"/ meal";
+ return <article className="card provider-card" style={{overflow:"hidden"}}><img src={p.image} alt={p.name} style={{width:"100%",height:175,objectFit:"cover"}}/><div style={{padding:18}}><div className="provider-card-actions"><span className="pill">{p.type}</span><button className={`icon-action ${favorite?"is-favorite":""}`} type="button" onClick={onFavorite} aria-label={favorite?"Remove from saved providers":"Save provider"}>{favorite?"♥":"♡"}</button></div><h3 style={{margin:"10px 0 5px"}}>{p.name}</h3><p className="muted" style={{fontSize:13}}>{p.locality}, {p.city}{p.reviews?` · ★ ${p.rating} (${p.reviews})`:" · New listing"}</p><p className="muted" style={{fontSize:13,lineHeight:1.5}}>{p.description}</p><p style={{fontWeight:800}}>From ₹{p.price.toLocaleString("en-IN")} <small className="muted">{unit}</small></p><p className="muted" style={{fontSize:12}}>{p.priceBasis}</p><div className="card-actions"><Link className="btn primary" href={`/providers/${p.slug}`}>View details</Link><label className="compare-check"><input type="checkbox" checked={compared} onChange={onCompare}/> Compare</label></div></div></article>
+}

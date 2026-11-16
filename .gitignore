@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.DS_Store
+*.log
+
+*.tsbuildinfo
+# Additional generated files
+out/
+dist/
+build/
+coverage/
+Thumbs.db
+.git/

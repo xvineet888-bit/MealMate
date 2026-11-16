@@ -1,0 +1,12 @@
+"use client";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+type Application = { id: string; user_id: string; business_name: string; provider_type: string; locality: string; city: string; pincode: string; description: string | null; status: string; created_at: string };
+export default function ProviderApplicationsAdmin() {
+  const [rows, setRows] = useState<Application[]>([]); const [loading, setLoading] = useState(true); const [notice, setNotice] = useState("");
+  async function load() { const supabase = createClient(); if (!supabase) { setNotice("Supabase is not configured."); setLoading(false); return; } const { data, error } = await supabase.from("provider_applications").select("id,user_id,business_name,provider_type,locality,city,pincode,description,status,created_at").order("created_at", { ascending: false }); if (error) setNotice(error.message); else setRows((data || []) as Application[]); setLoading(false); }
+  useEffect(() => { void load(); }, []);
+  async function review(id: string, decision: "approved" | "rejected") { const supabase = createClient(); if (!supabase) return; setNotice(""); const { error } = await supabase.rpc("review_provider_application", { p_application_id: id, p_decision: decision, p_admin_note: null }); if (error) { setNotice(error.message); return; } setNotice(`Provider application ${decision}.`); await load(); }
+  return <section className="dashboard-block"><h3>Provider verification requests</h3>{notice && <p className="muted" role="status">{notice}</p>}{loading ? <p className="muted">Loading applications…</p> : rows.length ? rows.map(row => <article className="dashboard-row stacked" key={row.id}><div><b>{row.business_name}</b><p>{row.provider_type === "home_cook" ? "Home cook" : "Tiffin service"} · {row.locality}, {row.city} · PIN {row.pincode}</p><small>Submitted {new Date(row.created_at).toLocaleDateString("en-IN")} · Account {row.user_id.slice(0, 8)}…</small>{row.description && <small>{row.description}</small>}</div><div className="row-actions"><span className={`status status-${row.status}`}>{row.status === "approved" ? "Verified" : row.status === "pending" ? "Awaiting verification" : "Rejected"}</span>{row.status === "pending" && <><button className="mini-action accept" onClick={() => review(row.id, "approved")}>Verify provider</button><button className="mini-action reject" onClick={() => review(row.id, "rejected")}>Reject</button></>}</div></article>) : <p className="muted">No provider applications found.</p>}</section>;
+}

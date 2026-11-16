@@ -1,0 +1,1 @@
+import Link from "next/link";export default function NotFound(){return <main className="container" style={{padding:90,textAlign:"center"}}><h1>Page not found</h1><Link href="/providers">Browse providers</Link></main>}
