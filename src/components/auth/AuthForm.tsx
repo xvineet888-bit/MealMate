@@ -24,11 +24,13 @@ export default function AuthForm({ mode, initialNotice = "" }: { mode: Mode; ini
     const email = String(form.get("email") || "").trim().toLowerCase();
     const password = String(form.get("password") || "");
     try {
-      if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        router.replace("/dashboard"); router.refresh(); return;
-      }
+   if (mode === "login") {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  router.replace("/");
+  router.refresh();
+  return;
+}
       if (mode === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/update-password` });
         if (error) throw error;
