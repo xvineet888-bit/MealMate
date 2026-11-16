@@ -13,15 +13,16 @@ export default function ForProviders() {
         <div className="auth-links">
           <Link
   href="/provider/apply"
-  className="btn btn-dark"
+  className="btn"
   style={{
-    backgroundColor: "#172554",
-    color: "#ffffff",
-    border: "1px solid #172554",
+    backgroundColor: "#EA580C",
+    color: "#FFFFFF",
+    border: "1px solid #EA580C",
   }}
 >
   Apply to become a provider
 </Link>
+          
       
         </div>
       </section>
