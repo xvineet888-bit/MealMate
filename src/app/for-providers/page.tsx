@@ -14,7 +14,7 @@ export default function ForProviders() {
           <Link className="btn btn-dark" href="/provider/apply">
             Apply to become a provider
           </Link>
-          <Link href="/">Back to home</Link>
+      
         </div>
       </section>
     </main>
