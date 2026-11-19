@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Provider, Plan } from "@/lib/data";
 import { createClient } from "@/lib/supabase/client";
 
@@ -23,6 +23,56 @@ export default function TrialForm({
   const [days, setDays] = useState(1);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const [role, setRole] = useState<string | null>(null);
+  const [checkingRole, setCheckingRole] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+
+    async function checkRole() {
+      const supabase = createClient();
+
+      if (!supabase) {
+        if (alive) setCheckingRole(false);
+        return;
+      }
+
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!alive) return;
+
+      if (!user) {
+        setRole(null);
+        setCheckingRole(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!alive) return;
+
+      if (error) {
+        setRole(null);
+      } else {
+        setRole(data?.role || null);
+      }
+
+      setCheckingRole(false);
+    }
+
+    checkRole();
+
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const plan =
     provider.plans.find((p) => p.id === planId) ||
@@ -49,10 +99,14 @@ export default function TrialForm({
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    // Capture the form before any asynchronous operation.
     const form = e.currentTarget;
 
     setError("");
+
+    if (role === "provider" || role === "admin") {
+      setError("Trial bookings are available only to customer accounts.");
+      return;
+    }
 
     if (!plan) {
       setError("This provider has not added a plan yet.");
@@ -69,9 +123,7 @@ export default function TrialForm({
     const supabase = createClient();
 
     if (!supabase) {
-      setError(
-        "Supabase is not configured. Please try again after setup."
-      );
+      setError("Supabase is not configured. Please try again after setup.");
       return;
     }
 
@@ -87,7 +139,21 @@ export default function TrialForm({
       return;
     }
 
-    // Use the captured form instead of e.currentTarget after await.
+    // Verify the current role again before inserting.
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError || !profile || profile.role !== "customer") {
+      setError(
+        "Trial bookings are available only to customer accounts."
+      );
+      setBusy(false);
+      return;
+    }
+
     const f = new FormData(form);
 
     const { error: dbError } = await supabase
@@ -111,12 +177,40 @@ export default function TrialForm({
       setError(
         dbError.message.includes("JWT")
           ? "Your session expired. Please sign in again."
-          : dbError.message
+          : "We couldn't submit your trial request. Please try again."
       );
       return;
     }
 
     setDone(true);
+  }
+
+  if (checkingRole) {
+    return <p className="muted">Checking account permissions...</p>;
+  }
+
+  if (role === "provider") {
+    return (
+      <div className="dashboard-notice">
+        <b>Provider account detected</b>
+        <p>
+          Trial bookings are available exclusively to customer accounts.
+          Providers cannot book trials, including from their own listings.
+        </p>
+      </div>
+    );
+  }
+
+  if (role === "admin") {
+    return (
+      <div className="dashboard-notice">
+        <b>Admin account detected</b>
+        <p>
+          Trial bookings are reserved for customer accounts.
+          Please use a separate customer account to request a trial.
+        </p>
+      </div>
+    );
   }
 
   if (done) {
@@ -134,18 +228,10 @@ export default function TrialForm({
   }
 
   return (
-    <form
-      onSubmit={submit}
-      style={{ display: "grid", gap: 10 }}
-    >
+    <form onSubmit={submit} style={{ display: "grid", gap: 10 }}>
       <label className="muted">
         Your name
-        <input
-          className="field"
-          name="name"
-          required
-          maxLength={70}
-        />
+        <input className="field" name="name" required maxLength={70} />
       </label>
 
       <label className="muted">
@@ -176,10 +262,7 @@ export default function TrialForm({
       </label>
 
       {plan && (
-        <div
-          className="listing-plan-box"
-          style={{ padding: 12 }}
-        >
+        <div className="listing-plan-box" style={{ padding: 12 }}>
           <b>{plan.name}</b>
 
           <span className="muted" style={{ fontSize: 12 }}>
@@ -195,17 +278,13 @@ export default function TrialForm({
             {plan.trialPrice1Day == null
               ? "Not set"
               : money(plan.trialPrice1Day)}
-            {/per person/i.test(plan.basis)
-              ? " per person"
-              : " total"}
+            {/per person/i.test(plan.basis) ? " per person" : " total"}
             {" · "}
             2-day trial:{" "}
             {plan.trialPrice2Day == null
               ? "Not set"
               : money(plan.trialPrice2Day)}
-            {/per person/i.test(plan.basis)
-              ? " per person"
-              : " total"}
+            {/per person/i.test(plan.basis) ? " per person" : " total"}
           </span>
         </div>
       )}
@@ -261,26 +340,16 @@ export default function TrialForm({
 
       <label className="muted">
         Additional instructions (optional)
-        <textarea
-          className="field"
-          name="notes"
-          rows={2}
-          maxLength={300}
-        />
+        <textarea className="field" name="notes" rows={2} maxLength={300} />
       </label>
 
-      <div
-        className="listing-plan-box"
-        style={{ padding: 12 }}
-      >
+      <div className="listing-plan-box" style={{ padding: 12 }}>
         <span className="muted" style={{ fontSize: 12 }}>
           Provider-set trial charge
         </span>
 
         <strong style={{ fontSize: 24 }}>
-          {trialPriceConfigured
-            ? money(estimate)
-            : "Not configured"}
+          {trialPriceConfigured ? money(estimate) : "Not configured"}
         </strong>
 
         <span className="muted" style={{ fontSize: 11 }}>
