@@ -365,13 +365,21 @@ export default function TrialForm({
         </p>
       )}
 
-      <button
-        className="btn primary"
-        type="submit"
-        disabled={busy || !trialPriceConfigured}
-      >
-        {busy ? "Submitting…" : "Send trial request"}
-      </button>
+      <div className="trial-submit-box">
+        <div>
+          <b style={{ display: "block", color: "#30392b", fontSize: 14 }}>
+            Ready to try this service?
+          </b>
+          <p>Send your request to the provider. You can review the details before any payment is made.</p>
+        </div>
+        <button
+          className="btn primary"
+          type="submit"
+          disabled={busy || !trialPriceConfigured}
+        >
+          {busy ? "Submitting…" : "Send trial request"}
+        </button>
+      </div>
     </form>
   );
 }
