@@ -2,7 +2,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Provider } from "@/lib/data";
 import ProviderCard from "@/components/ProviderCard";
 import { createClient } from "@/lib/supabase/client";
@@ -18,13 +19,8 @@ function mapProvider(row: any): Provider {
     pincode: row.pincode,
     meals: row.meal_types || [],
     cuisine: row.cuisine || [],
-    price: Number(
-      row.starting_price ?? row.meal_plans?.[0]?.price ?? 0
-    ),
-    priceBasis:
-      row.price_basis ||
-      row.meal_plans?.[0]?.price_basis ||
-      "See plans",
+    price: Number(row.starting_price ?? row.meal_plans?.[0]?.price ?? 0),
+    priceBasis: row.price_basis || row.meal_plans?.[0]?.price_basis || "See plans",
     rating: Number(row.avg_rating || 0),
     reviews: Number(row.review_count || 0),
     available: row.is_available,
@@ -47,24 +43,18 @@ function mapProvider(row: any): Provider {
       description: p.description || "",
       basis: p.price_basis || "",
       trialPrice1Day:
-        p.trial_price_1_day == null
-          ? null
-          : Number(p.trial_price_1_day),
+        p.trial_price_1_day == null ? null : Number(p.trial_price_1_day),
       trialPrice2Day:
-        p.trial_price_2_day == null
-          ? null
-          : Number(p.trial_price_2_day),
+        p.trial_price_2_day == null ? null : Number(p.trial_price_2_day),
     })),
   };
 }
 
-export default function Providers({
-  searchParams,
-}: {
-  searchParams: { type?: string; q?: string };
-}) {
-  const type = searchParams.type === "cook" ? "cook" : "tiffin";
-  const q = (searchParams.q || "").toLowerCase();
+function ProvidersContent() {
+  const searchParams = useSearchParams();
+
+  const type = searchParams.get("type") === "cook" ? "cook" : "tiffin";
+  const q = (searchParams.get("q") || "").toLowerCase();
 
   const [rows, setRows] = useState<Provider[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -177,9 +167,7 @@ export default function Providers({
     }
 
     setFavorites((old) =>
-      exists
-        ? old.filter((x) => x !== id)
-        : [...old, id]
+      exists ? old.filter((x) => x !== id) : [...old, id]
     );
   }
 
@@ -197,14 +185,10 @@ export default function Providers({
     <main className="container listing-page">
       <div className="listing-top">
         <div>
-          <span className="eyebrow dark-eyebrow">
-            MEALMATE DISCOVERY
-          </span>
+          <span className="eyebrow dark-eyebrow">MEALMATE DISCOVERY</span>
 
           <h1>
-            {type === "cook"
-              ? "Find a home cook"
-              : "Find tiffin services"}
+            {type === "cook" ? "Find a home cook" : "Find tiffin services"}
           </h1>
 
           <p>
@@ -232,28 +216,20 @@ export default function Providers({
       </div>
 
       <form action="/providers" className="search-panel">
-        <input
-          type="hidden"
-          name="type"
-          value={type}
-        />
+        <input type="hidden" name="type" value={type} />
 
         <input
           className="field"
           name="q"
-          defaultValue={searchParams.q || ""}
+          defaultValue={searchParams.get("q") || ""}
           placeholder="Search locality, PIN code or provider name"
         />
 
-        <button className="btn btn-dark">
-          Search
-        </button>
+        <button className="btn btn-dark">Search</button>
       </form>
 
       <div className="discovery-tools">
-        <span className="muted">
-          {favorites.length} saved
-        </span>
+        <span className="muted">{favorites.length} saved</span>
 
         {compareIds.length >= 2 && (
           <Link
@@ -275,11 +251,7 @@ export default function Providers({
         <b>
           {loading
             ? "Loading…"
-            : `${list.length} ${
-                type === "cook"
-                  ? "home cooks"
-                  : "tiffin services"
-              }`}
+            : `${list.length} ${type === "cook" ? "home cooks" : "tiffin services"}`}
         </b>
 
         <span>
@@ -313,9 +285,7 @@ export default function Providers({
       ) : (
         <div className="empty-state">
           <h2>
-            No {type === "cook"
-              ? "home cooks"
-              : "tiffin services"} found
+            No {type === "cook" ? "home cooks" : "tiffin services"} found
           </h2>
 
           <p>
@@ -333,5 +303,19 @@ export default function Providers({
         Listings from verified providers are publicly discoverable when marked available.
       </p>
     </main>
+  );
+}
+
+export default function Providers() {
+  return (
+    <Suspense
+      fallback={
+        <main className="container listing-page">
+          <p>Loading providers…</p>
+        </main>
+      }
+    >
+      <ProvidersContent />
+    </Suspense>
   );
 }
