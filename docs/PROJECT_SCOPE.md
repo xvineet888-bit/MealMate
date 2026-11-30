@@ -3,7 +3,7 @@ MealMate is a web-based platform for students, fresh graduates and working profe
 Core: **Discover. Try. Subscribe.**
 Not a food delivery service. MealMate does not prepare food or run delivery operations.
 Prototype roles: Customer (search/trial/subscription), Provider (profile/menu/price/plan/availability/booking management), Admin (provider approval/listings/reports).
-Academic prototype implementation: Supabase Auth and database persistence with role-based permissions and RLS; provider application and listing approval; provider-owned listings and meal plans; customer trial bookings, reviews, favorites and reports; subscription lifecycle records; simulated payment only. Provider-created data is required for live discovery.
+Academic prototype implementation: Supabase Auth and database persistence with role-based permissions and RLS; provider application approval and self-managed listing publication; provider-owned listings and meal plans; customer trial bookings, reviews, favorites and reports; subscription lifecycle records; simulated payment only. Provider-created data is required for live discovery.
 Future: payment gateway with trusted server-side webhook verification, provider identity/business verification, operational policies, privacy policy, terms, support, backups, monitoring and mobile app using shared backend APIs.
 
 

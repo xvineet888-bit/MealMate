@@ -7,7 +7,7 @@ Configure `.env.local`, run the complete `supabase/schema.sql` in Supabase SQL E
 - [ ] Confirm the account remains a customer until an administrator approves the application.
 - [ ] Approve the application in the Admin dashboard and confirm the role becomes provider.
 - [ ] Create a tiffin listing and a home-cook listing. Confirm both rows and their meal plans exist in Supabase.
-- [ ] Confirm new listings are not public before admin approval.
+- [ ] Confirm only verified providers can publish available listings.
 - [ ] Approve each listing and verify the correct category appears in `/providers?type=tiffin` or `/providers?type=cook`.
 - [ ] Edit, pause, resume, and delete a listing; verify Supabase rows change accordingly.
 

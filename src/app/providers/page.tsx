@@ -82,7 +82,7 @@ function ProvidersContent() {
       ] = await Promise.all([
         sb
           .from("providers")
-          .select("*,meal_plans(*)")
+          .select("id,name,provider_type,description,locality,city,pincode,cuisine,meal_types,menu,timings,delivery_available,is_available,capacity_total,capacity_booked,is_verified,is_approved,created_at,updated_at,starting_price,price_basis,meal_plans(*)")
           .eq("is_approved", true)
           .eq("is_verified", true)
           .eq("is_available", true)

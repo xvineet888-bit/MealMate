@@ -17,7 +17,7 @@ Run after applying `supabase/schema.sql` and configuring email confirmation.
 | Customer attempts to read another customer's bookings/subscriptions | RLS returns no unauthorized rows |
 | Provider attempts to update booking status directly | Database denies direct update; use guarded RPC |
 | Provider tries to mark own listing approved/verified | Trigger rejects the change |
-| Admin approves a provider listing | Listing becomes publicly discoverable |
+| Verified provider creates an available listing | Listing becomes publicly discoverable |
 | Sign out, then revisit `/dashboard` | Redirect to `/login` |
 | Request password reset | Email link returns through `/auth/callback` to `/update-password` |
 

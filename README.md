@@ -4,9 +4,9 @@ Next.js + TypeScript platform for discovering local tiffin services and home coo
 
 ## Run locally
 
-1. Install Node.js 20 LTS.
+1. Install Node.js 24 LTS.
 2. Extract the ZIP and open the inner `MealMate` folder.
-3. Run `npm install`.
+3. Run `npm ci`.
 4. Copy `.env.example` to `.env.local` and add your Supabase project URL and publishable/anon key.
 5. Run `npm run dev` and open http://localhost:3000.
 
@@ -31,7 +31,7 @@ Supabase SSR cookie sessions, server-side `getUser()` checks, session refresh mi
 
 ## Supabase-backed business data
 
-Provider listings and meal plans, trial bookings, subscriptions, reviews, favorites, reports, provider applications, and dashboard analytics are connected to Supabase. Browser-local storage is not used as a business-data store. Public discovery shows only administrator-approved and available provider listings. Provider listing creation requires an approved provider account; newly created listings remain unpublished until an administrator approves them. Trial and subscription records require an authenticated customer. Reviews require a completed trial, and reports are visible to the reporter and administrators.
+Provider listings and meal plans, trial bookings, subscriptions, reviews, favorites, reports, provider applications, and dashboard analytics are connected to Supabase. Browser-local storage is not used as a business-data store. Public discovery shows only verified and available provider listings. Provider listing creation requires an approved provider account; verified providers can publish their own listings without individual admin approval. Trial and subscription records require an authenticated customer. Reviews require a completed trial, and reports are visible to the reporter and administrators.
 
 Apply the complete `supabase/schema.sql` in the Supabase SQL Editor before running the app. Configure the project URL and publishable/anon key in `.env.local`. Payments remain simulated: subscription records are created as pending/unpaid and no money is collected. This is not production payment processing; complete the manual RLS test checklist before launch.
 
@@ -40,3 +40,7 @@ Apply the complete `supabase/schema.sql` in the Supabase SQL Editor before runni
 Customers use their existing MealMate account to apply to become a provider. The homepage and Header entry points are unchanged. The `/provider/apply` page submits applications through the `submit_provider_application` Supabase RPC; admin approval continues through the existing `review_provider_application` RPC.
 
 For an existing Supabase project, run `supabase/migrations/20261116_single_account_provider_applications.sql` in the Supabase SQL Editor before deploying this version. New database installations should use the updated `supabase/schema.sql`.
+
+## Public release
+
+For an existing database, apply `supabase/migrations/20261130_public_release_hardening.sql` before deploying the updated frontend. See `docs/PUBLIC_RELEASE_CHECKLIST.md`.
