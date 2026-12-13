@@ -1,0 +1,10 @@
+
+/* Comparison page polish — scoped to comparison only */
+.mm-compare-page .mm-compare-back { display: block; width: fit-content; margin-bottom: 24px; }
+.mm-compare-page > .eyebrow { display: block; margin-bottom: 10px; }
+.mm-compare-page > h1 { font-size: clamp(32px, 4vw, 48px); font-weight: 800; line-height: 1.15; letter-spacing: -1.5px; margin: 0 0 28px; }
+.mm-compare-page .compare-table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid #40372e; border-radius: 18px; }
+.mm-compare-page .compare-table { width: 100%; min-width: 650px; border-collapse: collapse; }
+.mm-compare-page .compare-table thead th a { color: #ffad85; font-size: 18px; font-weight: 800; }
+.mm-compare-page .compare-table thead th small { display: block; margin-top: 6px; }
+.mm-compare-page .compare-table .mm-compare-price { color: #ffad85; font-weight: 700; }

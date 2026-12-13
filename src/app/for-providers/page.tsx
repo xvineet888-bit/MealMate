@@ -15,9 +15,9 @@ export default function ForProviders() {
   href="/provider/apply"
   className="btn"
   style={{
-    backgroundColor: "#EA580C",
+    backgroundColor: "#b94420",
     color: "#FFFFFF",
-    border: "1px solid #EA580C",
+    border: "1px solid #b94420",
   }}
 >
   Apply to become a provider

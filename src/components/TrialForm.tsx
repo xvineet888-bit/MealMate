@@ -360,14 +360,14 @@ export default function TrialForm({
       </div>
 
       {error && (
-        <p role="alert" style={{ color: "#a33" }}>
+        <p role="alert" style={{ color: "#ffab95" }}>
           {error}
         </p>
       )}
 
       <div className="trial-submit-box">
         <div>
-          <b style={{ display: "block", color: "#30392b", fontSize: 14 }}>
+          <b style={{ display: "block", color: "#ffb38e", fontSize: 14 }}>
             Ready to try this service?
           </b>
           <p>Send your request to the provider. You can review the details before any payment is made.</p>

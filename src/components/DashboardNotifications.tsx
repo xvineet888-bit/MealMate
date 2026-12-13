@@ -116,7 +116,7 @@ export default function DashboardNotifications({ userId }: { userId: string }) {
   }
 
   return (
-    <section className="dashboard-block" aria-label="Notifications">
+    <section className="dashboard-block premium-dashboard-notifications" aria-label="Notifications">
       <div
         className="block-title-row"
         style={{ alignItems: "center", justifyContent: "space-between", gap: 12 }}
@@ -138,7 +138,7 @@ export default function DashboardNotifications({ userId }: { userId: string }) {
             cursor: "pointer",
           }}
         >
-          <span>Notifications</span>
+          <span>Notifications</span><span aria-hidden="true" className="notification-chevron">{expanded ? "\u2303" : "\u2304"}</span>
           {unreadCount > 0 && (
             <span
               aria-label={`${unreadCount} unread notifications`}
@@ -150,7 +150,7 @@ export default function DashboardNotifications({ userId }: { userId: string }) {
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: 999,
-                background: "#dc2626",
+                background: "#d9572c",
                 color: "#fff",
                 fontSize: 12,
                 fontWeight: 800,
@@ -190,7 +190,7 @@ export default function DashboardNotifications({ userId }: { userId: string }) {
                   padding: 12,
                   borderRadius: 10,
                   border: "1px solid var(--border, #e5e7eb)",
-                  background: item.is_read ? "transparent" : "rgba(220,38,38,.055)",
+                  background: item.is_read ? "transparent" : "rgba(217,87,44,.09)",
                 }}
               >
                 <div style={{ display: "grid", gap: 4 }}>
@@ -202,7 +202,7 @@ export default function DashboardNotifications({ userId }: { userId: string }) {
                           width: 8,
                           height: 8,
                           borderRadius: "50%",
-                          background: "#dc2626",
+                          background: "#d9572c",
                           display: "inline-block",
                           flex: "0 0 auto",
                         }}

@@ -124,7 +124,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
   }
 
   return (
-    <div ref={rootRef} style={{ position: "relative", display: "inline-flex" }}>
+    <div className="premium-notifications" ref={rootRef} style={{ position: "relative", display: "inline-flex" }}>
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -133,17 +133,17 @@ export default function NotificationBell({ userId }: { userId: string }) {
         style={{
           position: "relative", display: "inline-flex", alignItems: "center",
           justifyContent: "center", width: 40, height: 40, borderRadius: 999,
-          border: "1px solid var(--border, #e5e7eb)", background: "#fff",
-          color: "#18313a", cursor: "pointer", fontSize: 20,
+          border: "1px solid var(--border, #403832)", background: "#24211e",
+          color: "#f5f1eb", cursor: "pointer", fontSize: 20,
         }}
       >
-        <span aria-hidden="true">🔔</span>
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
         {unreadCount > 0 && (
           <span style={{
             position: "absolute", top: -5, right: -5, minWidth: 19, height: 19,
-            padding: "0 5px", borderRadius: 999, background: "#dc2626", color: "#fff",
+            padding: "0 5px", borderRadius: 999, background: "#d9572c", color: "#ffffff",
             display: "inline-flex", alignItems: "center", justifyContent: "center",
-            fontSize: 10, fontWeight: 800, border: "2px solid #fff",
+            fontSize: 10, fontWeight: 800, border: "2px solid #24211e",
           }}>{unreadCount > 99 ? "99+" : unreadCount}</span>
         )}
       </button>
@@ -152,20 +152,20 @@ export default function NotificationBell({ userId }: { userId: string }) {
         <div style={{
           position: "absolute", top: "calc(100% + 12px)", right: 0, zIndex: 1000,
           width: "min(360px, calc(100vw - 28px))", maxHeight: 440, overflowY: "auto",
-          background: "#fff", color: "#18313a", border: "1px solid #e5e7eb",
+          background: "#24211e", color: "#f5f1eb", border: "1px solid #403832",
           borderRadius: 14, boxShadow: "0 16px 45px rgba(0,0,0,.16)", padding: 14,
         }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 12 }}>
             <strong>Notifications</strong>
             {unreadCount > 0 && (
-              <button type="button" onClick={() => void markAllRead()} style={{ border: 0, background: "transparent", color: "#c2410c", cursor: "pointer", fontSize: 12, fontWeight: 700 }}>
+              <button type="button" onClick={() => void markAllRead()} style={{ border: 0, background: "transparent", color: "#ff9868", cursor: "pointer", fontSize: 12, fontWeight: 700 }}>
                 Mark all read
               </button>
             )}
           </div>
-          {error && <p role="status" style={{ color: "#b91c1c", fontSize: 13 }}>{error}</p>}
-          {loading ? <p style={{ color: "#64748b", fontSize: 13 }}>Loading notifications…</p> : items.length === 0 ? (
-            <p style={{ color: "#64748b", fontSize: 13, padding: "12px 2px" }}>You're all caught up. No notifications yet.</p>
+          {error && <p role="status" style={{ color: "#ffab95", fontSize: 13 }}>{error}</p>}
+          {loading ? <p style={{ color: "#b0aaa2", fontSize: 13 }}>Loading notifications…</p> : items.length === 0 ? (
+            <p style={{ color: "#b0aaa2", fontSize: 13, padding: "12px 2px" }}>You're all caught up. No notifications yet.</p>
           ) : (
             <div style={{ display: "grid", gap: 8 }}>
               {items.map((item) => (
@@ -179,20 +179,20 @@ export default function NotificationBell({ userId }: { userId: string }) {
                     else router.push("/dashboard");
                   }}
                   style={{ textAlign: "left", display: "grid", gap: 5, width: "100%", padding: 11,
-                    borderRadius: 10, border: "1px solid #e5e7eb", cursor: "pointer",
-                    background: item.is_read ? "#fff" : "#fff7f7", color: "#18313a" }}
+                    borderRadius: 10, border: "1px solid #403832", cursor: "pointer",
+                    background: item.is_read ? "#24211e" : "#35271f", color: "#f5f1eb" }}
                 >
                   <span style={{ display: "flex", alignItems: "center", gap: 7, fontWeight: 750, fontSize: 13 }}>
-                    {!item.is_read && <span style={{ width: 8, height: 8, borderRadius: 99, background: "#dc2626", flex: "0 0 auto" }} />}
+                    {!item.is_read && <span style={{ width: 8, height: 8, borderRadius: 99, background: "#d9572c", flex: "0 0 auto" }} />}
                     {item.title}
                   </span>
-                  <span style={{ fontSize: 12, lineHeight: 1.45, color: "#475569" }}>{item.message}</span>
-                  <span style={{ fontSize: 11, color: "#94a3b8" }}>{new Date(item.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
+                  <span style={{ fontSize: 12, lineHeight: 1.45, color: "#c9c0b7" }}>{item.message}</span>
+                  <span style={{ fontSize: 11, color: "#a69d94" }}>{new Date(item.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
                 </button>
               ))}
             </div>
           )}
-          <button type="button" onClick={() => { setOpen(false); router.push("/dashboard"); }} style={{ width: "100%", marginTop: 10, padding: 9, border: 0, borderRadius: 8, background: "#f1f5f9", color: "#18313a", fontWeight: 700, cursor: "pointer" }}>
+          <button type="button" onClick={() => { setOpen(false); router.push("/dashboard"); }} style={{ width: "100%", marginTop: 10, padding: 9, border: 0, borderRadius: 8, background: "#352b24", color: "#f5f1eb", fontWeight: 700, cursor: "pointer" }}>
             Open dashboard
           </button>
         </div>
