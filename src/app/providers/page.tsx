@@ -35,7 +35,7 @@ function mapProvider(row: any): Provider {
       row.image_url ||
       "https://images.unsplash.com/photo-1547592180-85f173990554?w=1000",
     menu: Array.isArray(row.menu) ? row.menu : [],
-    plans: (row.meal_plans || []).map((p: any) => ({
+    plans: (row.meal_plans || []).filter((p:any)=>p.is_active).map((p: any) => ({
       id: p.id,
       name: p.name,
       price: Number(p.price),
@@ -56,11 +56,13 @@ function ProvidersContent() {
   const type = searchParams.get("type") === "cook" ? "cook" : "tiffin";
   const q = (searchParams.get("q") || "").toLowerCase();
 
+  const [filtersOpen,setFiltersOpen]=useState(false);
   const [rows, setRows] = useState<Provider[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
+  const [cuisine,setCuisine]=useState(""),[meal,setMeal]=useState(""),[delivery,setDelivery]=useState(false),[rating,setRating]=useState(""),[budget,setBudget]=useState(""),[sort,setSort]=useState("new"),[savedOnly,setSavedOnly]=useState(false),[page,setPage]=useState(1);
 
   useEffect(() => {
     let alive = true;
@@ -95,7 +97,11 @@ function ProvidersContent() {
       if (error) {
         setNotice(error.message);
       } else {
-        setRows((data || []).map(mapProvider));
+        const ratings=await sb.rpc("provider_rating_summary");
+        if(!alive)return;
+        if(ratings.error)setNotice("Ratings are temporarily unavailable.");
+        const stats=new Map((ratings.data||[]).map((x:any)=>[x.provider_id,x]));
+        setRows((data || []).map((r:any)=>mapProvider({...r,...(stats.get(r.id)||{})})));
       }
 
       if (user) {
@@ -117,22 +123,22 @@ function ProvidersContent() {
     };
   }, []);
 
-  const list = useMemo(
-    () =>
-      rows.filter(
-        (p) =>
-          (type === "cook"
-            ? p.type === "Home cook"
-            : p.type === "Tiffin service") &&
-          (!q ||
-            [p.name, p.locality, p.city, p.pincode]
-              .join(" ")
-              .toLowerCase()
-              .includes(q))
-      ),
-    [rows, type, q]
-  );
-
+  const filterCount=[cuisine,meal,budget,rating,delivery,savedOnly,sort!=="new"].filter(Boolean).length;
+  const category=rows.filter(p=>p.type===(type==="cook"?"Home cook":"Tiffin service"));
+  const cuisines=[...new Set(category.flatMap(p=>p.cuisine))].sort();
+  const meals=[...new Set(category.flatMap(p=>p.meals))].sort();
+  const list=useMemo(()=>{
+    const result=rows.filter(p=>p.type===(type==="cook"?"Home cook":"Tiffin service") &&
+      (!q||[p.name,p.locality,p.city,p.pincode,...p.cuisine].join(" ").toLowerCase().includes(q)) &&
+      (!cuisine||p.cuisine.includes(cuisine))&&(!meal||p.meals.includes(meal))&&(!delivery||p.delivery)&&
+      (!rating||(p.reviews>0&&p.rating>=Number(rating)))&&(!budget||p.price<=Number(budget))&&(!savedOnly||favorites.includes(p.id)));
+    if(sort==="rating")result.sort((a,b)=>b.rating-a.rating||b.reviews-a.reviews);
+    if(sort==="price")result.sort((a,b)=>a.price-b.price);
+    return result;
+  },[rows,type,q,cuisine,meal,delivery,rating,budget,savedOnly,favorites,sort]);
+  useEffect(()=>{setPage(1)},[type,q,cuisine,meal,delivery,rating,budget,savedOnly,sort]);
+  useEffect(()=>{setCuisine("");setMeal("");setDelivery(false);setBudget("")},[type]);
+  const pageSize=9, totalPages=Math.max(1,Math.ceil(list.length/pageSize)),currentPage=Math.min(page,totalPages);
   async function toggleFavorite(id: string) {
     const sb = createClient();
     if (!sb) return;
@@ -215,7 +221,8 @@ function ProvidersContent() {
         </div>
       </div>
 
-      <form action="/providers" className="search-panel">
+      <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
+      <form action="/providers" className="search-panel" style={{flex:"1 1 320px",margin:0,maxWidth:"none"}}>
         <input type="hidden" name="type" value={type} />
 
         <input
@@ -227,9 +234,20 @@ function ProvidersContent() {
 
         <button className="btn btn-dark">Search</button>
       </form>
+      <button type="button" className="btn btn-outline" aria-expanded={filtersOpen} aria-controls="discovery-filters" onClick={()=>setFiltersOpen(v=>!v)}>{filtersOpen?"Hide filters":"Filters"}{filterCount?` (${filterCount})`:""}</button>
+      </div>
 
-      <div className="discovery-tools">
-        <span className="muted">{favorites.length} saved</span>
+      {filtersOpen&&<div id="discovery-filters" className="v2-discovery-filters">
+        <label>Cuisine<select className="field" value={cuisine} onChange={e=>setCuisine(e.target.value)}><option value="">All cuisines</option>{cuisines.map(x=><option key={x}>{x}</option>)}</select></label>
+        <label>Meal<select className="field" value={meal} onChange={e=>setMeal(e.target.value)}><option value="">Any meal</option>{meals.map(x=><option key={x}>{x}</option>)}</select></label>
+        <label>Maximum starting price<input className="field" type="number" min="0" placeholder="Any price" value={budget} onChange={e=>setBudget(e.target.value)}/></label>
+        <label>Rating<select className="field" value={rating} onChange={e=>setRating(e.target.value)}><option value="">Any rating</option><option value="4">4+ stars</option><option value="4.5">4.5+ stars</option></select></label>
+        <label>Sort<select className="field" value={sort} onChange={e=>setSort(e.target.value)}><option value="new">Newest</option><option value="rating">Highest rated</option><option value="price">Starting price: low to high</option></select></label>
+        <div className="v2-filter-options">{type==="tiffin"&&<label><input type="checkbox" checked={delivery} onChange={e=>setDelivery(e.target.checked)}/> Delivery only</label>}<label><input type="checkbox" checked={savedOnly} onChange={e=>setSavedOnly(e.target.checked)}/> Saved only</label><button className="mini-action" onClick={()=>{setCuisine("");setMeal("");setBudget("");setRating("");setSort("new");setDelivery(false);setSavedOnly(false)}}>Reset filters</button></div>
+      <small className="muted" style={{gridColumn:"1/-1"}}>Starting prices may use different billing units. Check each plan for the exact price basis.</small>
+      </div>}
+      <div style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap",margin:"12px 0"}}>
+        <button type="button" className="mini-action" aria-pressed={savedOnly} onClick={()=>setSavedOnly(v=>!v)}>{savedOnly?"Showing saved":"Saved"} ({favorites.length})</button>
 
         {compareIds.length >= 2 && (
           <Link
@@ -268,10 +286,10 @@ function ProvidersContent() {
       )}
 
       {loading ? (
-        <p>Loading verified providers from Supabase…</p>
+        <p>Loading verified providers…</p>
       ) : list.length ? (
         <div className="grid">
-          {list.map((p) => (
+          {list.slice((currentPage-1)*pageSize,currentPage*pageSize).map((p) => (
             <ProviderCard
               key={p.id}
               p={p}
@@ -298,6 +316,7 @@ function ProvidersContent() {
         </div>
       )}
 
+      {totalPages>1&&<div className="v2-page-controls"><button className="btn btn-outline" disabled={currentPage===1} onClick={()=>setPage(currentPage-1)}>Previous</button><span>Page {currentPage} of {totalPages}</span><button className="btn btn-outline" disabled={currentPage===totalPages} onClick={()=>setPage(currentPage+1)}>Next</button></div>}
       <p className="prototype-note">
         Live listings, meal plans and saved providers are loaded from Supabase.
         Listings from verified providers are publicly discoverable when marked available.

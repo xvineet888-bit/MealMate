@@ -44,3 +44,8 @@ For an existing Supabase project, run `supabase/migrations/20261116_single_accou
 ## Public release
 
 For an existing database, apply `supabase/migrations/20261130_public_release_hardening.sql` before deploying the updated frontend. See `docs/PUBLIC_RELEASE_CHECKLIST.md`.
+
+## MealMate 2.0 (staging branch)
+See [V2 release and migration checklist](docs/V2_RELEASE.md) for staging setup,
+provider photo uploads, role workspaces, calendar, analytics and security tests.
+Do not deploy the V2 frontend until the additive database migration has been applied.

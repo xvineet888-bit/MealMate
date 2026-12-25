@@ -9,13 +9,13 @@ const dateValue = (value: unknown) => {
 };
 
 export default function ProviderAnalytics({ bookings, subscriptions, providerId, providerName }: { bookings: Row[]; subscriptions: Row[]; providerId: string; providerName: string }) {
-  const relevantBookings = bookings.filter(b => String(b.providerId) === String(providerId) || (b.provider && b.provider === providerName));
-  const relevantSubs = subscriptions.filter(s => String(s.providerId) === String(providerId) || (s.provider && s.provider === providerName));
+  const relevantBookings = bookings.filter(b => String(b.providerId) === String(providerId));
+  const relevantSubs = subscriptions.filter(s => String(s.providerId) === String(providerId));
   const accepted = relevantBookings.filter(b => b.status === "Accepted" || b.status === "Completed").length;
   const pending = relevantBookings.filter(b => !b.status || b.status === "Requested").length;
   const rejected = relevantBookings.filter(b => b.status === "Rejected").length;
   const activeSubs = relevantSubs.filter(s => s.status === "Active");
-  const monthlyValue = activeSubs.reduce((sum, s) => sum + (Number(s.price || 0) / (s.period === "year" ? 12 : 1)), 0);
+  const monthlyValue = activeSubs.filter(s=>s.price!==null).reduce((sum, s) => sum + (Number(s.price || 0) * (s.period === "year" ? 1/12 : s.period === "day" ? 30 : 1)), 0);
   const now = new Date();
   const months = Array.from({ length: 6 }, (_, index) => {
     const d = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1);
@@ -35,7 +35,7 @@ export default function ProviderAnalytics({ bookings, subscriptions, providerId,
       <article className="analytics-card"><span>Accepted / completed</span><strong>{accepted}</strong><small>{completed} completed trials</small></article>
       <article className="analytics-card"><span>Pending requests</span><strong>{pending}</strong><small>{rejected} rejected</small></article>
       <article className="analytics-card"><span>Active subscriptions</span><strong>{activeSubs.length}</strong><small>Current subscriptions</small></article>
-      <article className="analytics-card analytics-revenue"><span>Estimated monthly recurring value</span><strong>{money(monthlyValue)}</strong><small>Active plans only; yearly plans divided by 12. Not actual earnings.</small></article>
+      <article className="analytics-card analytics-revenue"><span>Estimated monthly recurring value</span><strong>{money(monthlyValue)}</strong><small>Known active prices only; daily × 30, yearly ÷ 12. Not actual earnings.</small></article>
     </div>
     <div className="analytics-chart-wrap"><div className="block-title-row"><div><h4>Trial requests over six months</h4><p className="muted">Based on each request's saved creation date.</p></div><b>{relevantBookings.length} total</b></div>
       <div className="analytics-bars" role="img" aria-label="Trial requests over the last six months">{months.map(m=><div className="analytics-bar-column" key={m.key}><span className="analytics-bar-count">{m.count}</span><div className="analytics-bar-track"><div className="analytics-bar" style={{height:`${Math.max(m.count ? 8 : 2, (m.count / max) * 100)}%`}}/></div><small>{m.label}</small></div>)}</div>
